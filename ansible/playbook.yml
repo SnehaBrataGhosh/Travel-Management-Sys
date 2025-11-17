@@ -1,0 +1,49 @@
+---
+- name: Deploy Travel Management stack with Docker Compose
+  hosts: travel
+  become: true
+  vars:
+    project_dir: /opt/travel-management
+    project_src: "{{ playbook_dir | dirname }}"
+  tasks:
+    - name: Install Docker engine and Compose plugin (Debian/Ubuntu)
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Ensure Docker service is running
+      ansible.builtin.service:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Create project directory on target
+      ansible.builtin.file:
+        path: "{{ project_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copy stack sources to target host
+      ansible.builtin.copy:
+        src: "{{ project_src }}/"
+        dest: "{{ project_dir }}/"
+        owner: root
+        group: root
+        mode: preserve
+        force: true
+        exclude:
+          - ".git"
+          - "node_modules"
+          - "frontend/dist"
+          - "backend/target"
+
+    - name: Build and start the stack
+      ansible.builtin.command:
+        cmd: docker compose up -d --build
+        chdir: "{{ project_dir }}"
+

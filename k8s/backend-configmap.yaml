@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: travel-backend-config
+  namespace: travel
+data:
+  SPRING_APPLICATION_NAME: travelmanagement
+  SPRING_DATASOURCE_URL: jdbc:mysql://travel-mysql.travel.svc.cluster.local:3306/travelmanagement?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+  SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  SPRING_JPA_SHOW_SQL: "true"
+  SERVER_PORT: "8081"
+
